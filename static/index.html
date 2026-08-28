@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>YouTube Downloader</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 600px;
+            margin: 50px auto;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>YouTube Downloader</h1>
+    <input type="text" id="url" placeholder="YouTube URL">
+    <select id="format">
+        <option value="video">Video (MP4)</option>
+        <option value="audio">Audio (MP3)</option>
+    </select>
+    <select id="quality">
+        <option value="best">Best Quality</option>
+        <option value="720p">720p</option>
+        <option value="1080p">1080p</option>
+    </select>
+    <button onclick="download()">Download</button>
+    <div id="status"></div>
+
+    <script>
+        async function download() {
+            const url = document.getElementById('url').value;
+            const format = document.getElementById('format').value;
+            const quality = document.getElementById('quality').value;
+            document.getElementById('status').innerText = 'Downloading...';
+
+            try {
+                const res = await fetch('http://localhost:8001/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, format, quality })
+                });
+
+                if (res.ok) {
+                    const blob = await res.blob();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = res.headers.get('content-disposition').split('filename=')[1];
+                    a.click();
+                    document.getElementById('status').innerText = '✅ Download complete!';
+                } else {
+                    document.getElementById('status').innerText = '❌ Error downloading';
+                }
+            } catch (e) {
+                document.getElementById('status').innerText = '❌ Error: ' + e.message;
+            }
+        }
+    </script>
+</body>
+
+</html>
