@@ -1,73 +1,428 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>YouTube Downloader</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamVault Pro | Enterprise Media Downloader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-base: #030712;
+            --bg-card: #0b0f19;
+            --border-color: #1f2937;
+            --border-glow: rgba(99, 102, 241, 0.4);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #38bdf8;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
         body {
-            font-family: Arial;
-            max-width: 600px;
-            margin: 50px auto;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            background-image: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
         }
 
-        input,
-        select,
-        button {
+        .main-wrapper {
             width: 100%;
-            padding: 10px;
-            margin: 10px 0;
+            max-width: 580px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.08);
+            position: relative;
+            overflow: hidden;
         }
 
-        button {
-            background: #1a73e8;
+        .main-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #38bdf8, #a855f7);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .brand-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #fff;
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        /* Mode Selector Tabs */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            background: #030712;
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .input-section {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-box i {
+            position: absolute;
+            left: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.95rem 1rem 0.95rem 3rem;
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
             color: white;
             border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.5);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .console-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #030712;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .console-box.loading {
+            color: var(--accent);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .console-box.success {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+
+        .console-box.error {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>YouTube Downloader</h1>
-    <input type="text" id="url" placeholder="YouTube URL">
-    <select id="format">
-        <option value="video">Video (MP4)</option>
-        <option value="audio">Audio (MP3)</option>
-    </select>
-    <select id="quality">
-        <option value="best">Best Quality</option>
-        <option value="720p">720p</option>
-        <option value="1080p">1080p</option>
-    </select>
-    <button onclick="download()">Download</button>
-    <div id="status"></div>
+
+    <div class="main-wrapper">
+        <div class="navbar-brand">
+            <div class="brand-info">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>StreamVault Pro</h1>
+                    <p>FastAPI Backend Engine</p>
+                </div>
+            </div>
+            <div class="badge">v2.4 PRO</div>
+        </div>
+
+        <!-- Mode selection tabs -->
+        <div class="mode-tabs">
+            <button class="tab-btn active" id="videoTab" onclick="setMode('video')">
+                <i class="fa-solid fa-video"></i> Video (MP4)
+            </button>
+            <button class="tab-btn" id="audioTab" onclick="setMode('audio')">
+                <i class="fa-solid fa-music"></i> Audio (MP3)
+            </button>
+        </div>
+
+        <div class="input-section">
+            <label for="url">Target Media URL</label>
+            <div class="input-box">
+                <i class="fa-solid fa-link"></i>
+                <input type="text" id="url" placeholder="Paste YouTube link here (e.g., https://youtu.be/...)">
+            </div>
+        </div>
+
+        <div class="grid-options">
+            <div class="input-section">
+                <label id="qualityLabel" for="quality">Resolution</label>
+                <select id="quality">
+                    <option value="best">Highest Available</option>
+                    <option value="1080p">1080p Full HD</option>
+                    <option value="720p">720p HD</option>
+                    <option value="480p">480p SD</option>
+                </select>
+            </div>
+            <div class="input-section">
+                <label for="serverPort">API Gateway</label>
+                <select id="serverPort">
+                    <option value="http://localhost:8001/download">Port 8001 (Default)</option>
+                    <option value="http://localhost:8000/download">Port 8000</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="action-btn" onclick="executeDownload()">
+            <i class="fa-solid fa-bolt"></i> Initialize Download
+        </button>
+
+        <div id="statusConsole" class="console-box"></div>
+    </div>
 
     <script>
-        async function download() {
-            const url = document.getElementById('url').value;
-            const format = document.getElementById('format').value;
+        let currentFormat = 'video';
+
+        function setMode(mode) {
+            currentFormat = mode;
+            const videoTab = document.getElementById('videoTab');
+            const audioTab = document.getElementById('audioTab');
+            const qualitySelect = document.getElementById('quality');
+            const qualityLabel = document.getElementById('qualityLabel');
+
+            if (mode === 'video') {
+                videoTab.classList.add('active');
+                audioTab.classList.remove('active');
+                qualityLabel.innerText = "Resolution";
+                qualitySelect.innerHTML = `
+                    <option value="best">Highest Available</option>
+                    <option value="1080p">1080p Full HD</option>
+                    <option value="720p">720p HD</option>
+                    <option value="480p">480p SD</option>
+                `;
+            } else {
+                audioTab.classList.add('active');
+                videoTab.classList.remove('active');
+                qualityLabel.innerText = "Audio Bitrate";
+                qualitySelect.innerHTML = `
+                    <option value="320kbps">320 kbps (Ultra)</option>
+                    <option value="192kbps">192 kbps (High)</option>
+                    <option value="128kbps">128 kbps (Standard)</option>
+                `;
+            }
+        }
+
+        async function executeDownload() {
+            const url = document.getElementById('url').value.trim();
             const quality = document.getElementById('quality').value;
-            document.getElementById('status').innerText = 'Downloading...';
+            const endpoint = document.getElementById('serverPort').value;
+            const consoleBox = document.getElementById('statusConsole');
+
+            if (!url) {
+                consoleBox.style.display = 'block';
+                consoleBox.className = 'console-box error';
+                consoleBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Please input a valid YouTube URL first.';
+                return;
+            }
+
+            consoleBox.style.display = 'block';
+            consoleBox.className = 'console-box loading';
+            consoleBox.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Connecting to FastAPI server & streaming ${currentFormat}...`;
 
             try {
-                const res = await fetch('http://localhost:8001/download', {
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url, format, quality })
+                    body: JSON.stringify({
+                        url: url,
+                        format: currentFormat,
+                        quality: quality
+                    })
                 });
 
-                if (res.ok) {
-                    const blob = await res.blob();
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    a.download = res.headers.get('content-disposition').split('filename=')[1];
-                    a.click();
-                    document.getElementById('status').innerText = '✅ Download complete!';
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const disposition = response.headers.get('content-disposition');
+                    let filename = currentFormat === 'video' ? 'downloaded_video.mp4' : 'downloaded_audio.mp3';
+
+                    if (disposition && disposition.includes('filename=')) {
+                        filename = disposition.split('filename=')[1].replace(/["']/g, '');
+                    }
+
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = URL.createObjectURL(blob);
+                    downloadLink.download = filename;
+                    downloadLink.click();
+
+                    consoleBox.className = 'console-box success';
+                    consoleBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> Success! File saved as: <b>${filename}</b>`;
                 } else {
-                    document.getElementById('status').innerText = '❌ Error downloading';
+                    consoleBox.className = 'console-box error';
+                    consoleBox.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Server error: Failed to process media stream.';
                 }
-            } catch (e) {
-                document.getElementById('status').innerText = '❌ Error: ' + e.message;
+            } catch (err) {
+                consoleBox.className = 'console-box error';
+                consoleBox.innerHTML = `<i class="fa-solid fa-plug-circle-xmark"></i> Connection Refused: Ensure FastAPI is running on port.`;
             }
         }
     </script>
